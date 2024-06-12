@@ -1,0 +1,245 @@
+# Build Your Own Bot
+
+It's highly recommended to make your own version of the bot for testing purposes. A brief tutorial on how is written below. If you would like a visual representation, follow [this video (0:00 - 3:30)](https://www.youtube.com/watch?v=KZ3tIGHU314&list=PLpmb-7WxPhe0ZVpH9pxT5MtC4heqej8Es).
+
+## Initialize Your Bot
+
+1. Go to the [Discord Developer Portal](https://discord.com/developers/applications)
+
+2. Create a new application
+
+3. Open the application
+
+4. Click the `Bot` section on the left
+
+5. Disable `Public Bot`
+
+6. Enable `Presence Intent`, `Server Members Intent`, `Message Content Intent` under `Privileged Gateway Intents`
+
+7. Save your changes
+  
+## Add the bot to your server <a name="add-the-bot-to-your-server"></a>
+
+1. Still in your bot's application, click on `OAuth2`
+
+2. Enable the following scopes
+    -  `bot`
+    -  `applications.commands`
+
+3. Enable the Administrator permission
+
+**Note:** this is likely to change in the future depending on how much access we want the bot to have
+
+4. Copy the generated link and paste it in a browser
+
+5. Add the bot to your testing server
+
+  
+
+# Project Installation
+## Node Dependencies
+This project uses Node.js with the following dependencies and versions:
+
+**dependencies**
+
+```
+
+"dayjs": "^1.11.11",
+
+"discord.js": "^14.15.2",
+
+"dotenv": "^16.4.5",
+
+"ms": "^2.1.3",
+
+"nodemon": "^3.1.0"
+
+```
+
+**devDependencies**
+```
+    "@eslint/js": "^9.3.0",
+    "@stylistic/eslint-plugin-js": "^2.1.0",
+    "eslint": "^9.3.0",
+    "globals": "^15.3.0",
+    "jest": "^29.7.0"
+```
+  
+
+## .env Set Up
+
+1. Create a duplicate of `example.env` and rename it to `.env`
+
+2. Open `.env` and replace the template data
+
+-  `DISCORD_TOKEN` is your bot's token. This can be found in your application under bot. Click `Reset Token` to show it.
+
+-  `TESTSERVER_ID` is your server's id, right click on your server's name in the top left, and click `Copy Server ID`
+
+-  `DEV_IDS` is an array of user id's. These are used to restrict who has access to certain commands of the bot. To get your user ID, right click on your account in bottom left icon, click `Copy User ID`
+
+3. Verify that all of these ids/tokens are strings.
+
+  
+
+**Note:** anything related to ids should be added to `.env` for privacy
+
+## How to run your bot <a name="how-to-run-your-bot"></a>
+
+Run `nodemon` in the root directory of your terminal. You should notice your bot is online.
+
+## How to enable debugging <a name="how-to-enable-debugging"></a>
+
+**Note:** these instructions only work for Visual Studio Code
+1. Open `index.js`
+2. Press f5
+3. Choose.Node.js
+
+## Linting Rules <a name="lint-set-up"></a>
+
+To enable git hooks for your local repository, run the following command. (Note: `npm start` will automatically set up git hooks)
+```
+npm run setup
+```
+
+We use [ESLint](https://eslint.org/) for code suggestions and formatting.
+As a developer, you can utilize the following commands:
+
+
+| Command | Description |
+| --- | --- |
+| `npm run setup`                | Setup git hooks for your repository |
+| `npm run lint`                 | Use ESLint for code suggestions |
+| `npm run lint:fix`             | Use ESLint to format your code |
+| `npx eslint file/or/directory` | Use ESLint to check a specific file or directory |
+| `git commit ...`               | Invokes the `pre-commit` git hook |
+| `git commit --no-verify ...`   | Bypass all hooks related to committing |
+
+
+We use [Git hooks](https://git-scm.com/docs/githooks) to automate the linting and formatting process. Our hooks are located in [/git_hooks](/git_hooks/)
+
+For example, the Git hook `pre-commit` runs the command `npx eslint --fix` on all staged files, automatically fixing any fixable warnings (such as indents and semicolons) and re-staging the file for commit. 
+> This hook is invoked by [git-commit[1]](https://git-scm.com/docs/git-commit), and can be bypassed with the `--no-verify` option. It takes no parameters, and is invoked before obtaining the proposed commit log message and making a commit. Exiting with a non-zero status from this script causes the git commit command to abort before creating a commit. [Documentation](https://git-scm.com/docs/githooks#_pre_commit).
+
+
+If you want to update any [ESLint rules](https://eslint.org/docs/latest/rules), update the config file located in [/eslint.config.mjs](/eslint.config.mjs).  Keep in mind that many of the styling rules (such as "indent" and "semi") were deprecated and moved to the [@stylistic/js](https://eslint.style/packages/js) plugin. The specific rules for @stylistic/js can be found at the bottom of their web page.
+
+### Linting Examples
+
+Example ESLint linting rules
+```js
+{
+	rules: {
+		'consistent-return': 2,
+		'no-else-return': 1,
+		'space-unary-ops': 2
+	}
+}
+```
+
+Example @stylistic/js rules
+
+```js
+{
+	plugins: {
+		'@stylistic/js': stylisticJs
+	},
+	rules: {
+		'indent': [1, 4],   // 0 - off. 1 - warn. 2 - error
+		'semi': ['warn', 'always'],
+		'no-mixed-spaces-and-tabs': ['warn', 'smart-tabs'],
+		'quotes': ['warn', 'single', {'allowTemplateLiterals': true, 'avoidEscape': true}]
+		// ...
+	}
+}
+```
+
+## Code Structure
+The entry point for the program is `index.js`. It imports the `discord.js` library and starts the bot. It also calls `eventHandler.js` to start listening for and handling events. 
+
+`eventHandler.js` looks through all the folders within `/events` and sets them up to run whenever a specified event happens. 
+
+- Example: On the `ready` event, all of the files within the `/events/ready` folder are registered to run when  `ready` happens. 
+
+
+Commands are where the bulk of the structure lies. The `/commands` folder is where all the commands are stored. At the startup of the bot, `01registerCommands` registers all the commands within these folders on the server. 
+
+When a command is invoked, `commandHandler.js` checks permissions and other options regarding the command, and then calls the associated function for the command.
+
+### How to create a command <a name="how-to-create-a-command"></a>
+Commands are made using the [slashCommandBuilder](https://v13.discordjs.guide/popular-topics/builders.html#commands)
+Check out  `./commands/example/exampleCommand.js` for an example.
+1. Under `/commands`, make a folder for the new command or place it in an existing folder that makes sense.
+
+2. Add a new file to that folder, name is `yourCommandNameHere.js`
+3.  The command file has to export a `command` object. There a at least 3 main components of a command. `data`, `options` and `execute`.
+4.  `data` represents the   data of the command, specifically the `slashCommandBuilder`. It contains the name, description, options and permissions of the command. 
+	```js
+	data:  new  SlashCommandBuilder()
+	.setName('example')
+	.setDescription('test')
+	.addStringOption(option =>
+		option.setName('example-option)
+		options.setDescription('this is an example)
+	),
+5. `options` contains options for the command. `deleted` specifies to not place this command on the server. `devOnly` specifies developers are only allowed to run the command. `testOnly` specifies the command can only be run in a specific test server.  **Note:** `options` is optional and all of the variables inside will default to `false` if not provided.
+
+	```js	
+	options:
+	{
+		deleted:  false,
+		devOnly:  true,
+		testOnly:  false,
+	},
+	```
+6. `execute` contains the callback function that is run when the command is called. Place the commands execution logic in here. A good pattern to follow is to make a helper function for the command logic, then inside the execute, grab the needed data and call the helper. 
+	```js
+	async execute(client, interaction){
+		interaction.reply('hello');
+		//or
+		interaction.deferReply();
+		interaction.editReply('Hello);
+	}
+	```
+7. `client` and `interaction` are required parameters for the function. `client` refers to the bot itself, while `interaction` is the data behind the command (such as channel, user, other options...). `client` does not need to be used, but `interaction` does have to be replied to. Examples of such exist in every command.
+
+### How to create a subcommand
+1. Make a command following the above instructions. Once again look at `/commands/example/exampleCommand.js`
+
+3. Add a subcommand via `.addSubCommand`. Slash commands with subcommands are not allowed to have options, but subcommands can still have options. Set up a name, description and options for each subcommand created.
+	```js
+	 .addSubcommand(subcommand =>
+        subcommand.setName('subcommand')
+            .setDescription('testing')
+            .addStringOption(option =>
+                option.setName('hello')
+                .setDescription('says hello')
+            )
+    )
+	```
+	Which subcommand was used can be easily gotten from the `interaction`.
+
+	```js 
+	const  subcommand  =  interaction.options.getSubcommand();
+	``` 	
+### How to add an event <a name="how-to-add-an-event"></a>
+1. Make a new folder corresponding to the event you wish to add or place your file in an existing `/events/event` folder such as `events/ready`.  For adding a new folder, add one under  `/events`  and name it with the event name you wish to have. The **name** of the folder is very important. It must match the event name from discord such as  `ready`.
+
+2.	Add a file to the chosen or created folder. Give it a relevant name. The file must export a function with the parameters of at least `client`, with an optional second parameter that depends on the nature of the event. `ready` just needs client, but `interactionCreate` has`client` and `interaction`
+3.	Add logic to the function.
+
+**Note:** The eventHandler sorts the events in each folder by number, so 1 has greater priority than 2. Example:  `01registerCommands.js`  comes before  `02example.js`.
+
+## Unit Tests
+The Jest library is used to create/run unit test. Here is the [documentation](https://jestjs.io/docs/getting-started). All test files are stored in `src/test` and follow this naming convention: `[testName].test.js`
+
+All tests can be run with `npm test`
+
+## Resources
+
+Here is the documentation, and some video tutorials that the bot's structure is based on. Be sure to use them to familiarize yourself with API.
+- [Youtube Tutorials](https://www.youtube.com/watch?v=KZ3tIGHU314&list=PLpmb-7WxPhe0ZVpH9pxT5MtC4heqej8Es)
+
+- [Discord.js Documentation](https://discord.js.org/)
+
+- [Discord Developer Portal](https://discord.com/developers/applications)
