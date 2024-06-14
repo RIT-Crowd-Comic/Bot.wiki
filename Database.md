@@ -30,10 +30,11 @@ Keep in mind that by default, Sequelize adds the `id` column to all data tables 
 | created_at | TIMESTAMP | auto-generated |
 | updated_at | TIMESTAMP | auto-generated |
 | deleted_at | TIMESTAMP | auto-generated |
-| user_id | VARCHAR NOT NULL |  |
-| content | VARCHAR NOT NULL |  |
-| message_id | VARCHAR NOT NULL |  |
-| message_ts | VARCHAR NOT NULL |  |
+| content | VARCHAR NOT NULL | Message Content |
+| author_id | VARCHAR NOT NULL |  discord UUID |
+| message_id | VARCHAR NOT NULL | Message UUID |
+| message_ts | VARCHAR NOT NULL | Message Timestamp (UTC) |
+
 
 #### checkin_schedules
 
